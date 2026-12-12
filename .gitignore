@@ -1,0 +1,21 @@
+# Dumps of your own backpack hold its device ID and Wi-Fi password
+backup/
+dump*/
+*.dump
+*.local.*
+flash.bin
+spi.bin
+spi.part
+sram.bin
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

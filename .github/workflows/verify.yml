@@ -1,0 +1,38 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Checksums, first start, and way back (in software)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: ledpack-factory-firmware
+      - uses: actions/checkout@v7  # the simulator of the custom firmware and the tools
+        with:
+          repository: aureus-magic/ledpack-firmware
+          path: ledpack-firmware
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Checksums
+        working-directory: ledpack-factory-firmware
+        run: sha256sum --check SHA256SUMS
+      - name: Install the CPU emulator
+        run: python -m pip install unicorn==2.1.4
+      - name: First start of the factory firmware with the fonts alone
+        run: python ledpack-factory-firmware/verify/rebuild_settings.py
+      - name: Way back from the custom firmware
+        run: python ledpack-factory-firmware/verify/way_back.py
+      - name: Tools of the main repository with these images (simulated programmer)
+        run: python ledpack-firmware/tests/test_tools.py -v
